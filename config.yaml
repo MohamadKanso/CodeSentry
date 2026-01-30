@@ -1,0 +1,31 @@
+# CodeSentry Configuration
+# Copy this file and customize for your project
+
+# LLM model to use (check available with: python -m src.main models)
+model: llama3.2
+
+# Review focus areas (comment out to disable)
+focus:
+  - bugs
+  - security
+  - performance
+  - style
+
+# Minimum severity to report: bug, security, warning, performance, suggestion
+min_severity: suggestion
+
+# Output format: terminal, markdown
+output_format: terminal
+
+# Batch processing settings
+recursive: true
+exclude_patterns:
+  - __pycache__
+  - .git
+  - .venv
+  - venv
+  - node_modules
+  - .pytest_cache
+
+# Optional: path to custom prompt file
+# prompt_file: prompts/custom_prompt.txt

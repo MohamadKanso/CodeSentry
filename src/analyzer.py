@@ -168,8 +168,24 @@ class CodeAnalyzer:
             for i, line in enumerate(lines)
         ]
         return "\n".join(numbered_lines)
-    
-        return code_info.numbered_content or code_info.content
+
+    def prepare_for_review(self, code_info: CodeInfo) -> str:
+        """
+        Return syntax context and line-numbered code for the LLM reviewer.
+        """
+        sections = []
+
+        if not code_info.is_valid_syntax:
+            sections.append(
+                "Syntax check: failed\n"
+                f"Parser message: {code_info.syntax_error}\n"
+            )
+        else:
+            sections.append("Syntax check: passed\n")
+
+        sections.append("Code with line numbers:\n")
+        sections.append(code_info.numbered_content or code_info.content)
+        return "\n".join(sections)
 
     def heuristic_fix_syntax(self, code: str) -> tuple[str, list[str]]:
         """
@@ -283,4 +299,3 @@ class CodeAnalyzer:
             fixed_lines.append(line)
             
         return "\n".join(fixed_lines), fixes
-

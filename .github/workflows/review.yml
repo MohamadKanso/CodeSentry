@@ -44,9 +44,9 @@ jobs:
       - name: Run Code Review
         run: |
           # Review changed files
-          if [ "${ github.event_name }" == "pull_request" ]; then
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
             # Compare with base branch
-            python -m src.main review-git --commit "origin/${ github.base_ref }" --min-severity warning
+            python -m src.main review-git --commit "origin/${{ github.base_ref }}" --min-severity warning
           else
             # On manual push or main branch, review last commit
             python -m src.main review-git --commit HEAD~1 --min-severity warning

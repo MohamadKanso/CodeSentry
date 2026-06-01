@@ -1,155 +1,114 @@
-# CodeSentry - Local AI Code Review Assistant
+# CodeSentry
 
-A powerful Python CLI tool that uses a locally-running LLM (Ollama) to review Python code, detect bugs, suggest improvements, and explain complex code sections.
+An AI code review and auto fix tool. It automatically detects and corrects Python syntax errors, logic bugs and security risks using local LLMs via Ollama.
 
-## Features
+[Visit the live demo](https://mohamadkanso.github.io/CodeSentry/)
 
-- 🔍 **Single File Analysis** - Review any Python file
-- 📁 **Batch Processing** - Recursively scan directories with parallel processing
-- 🚀 **Smart Caching** - Instantly retrieves results for unchanged files
-- 📝 **Report Generation** - Export detailed reviews to Markdown
-- 🌳 **Git Integration** - Review staged files or specific commits
-- 💬 **Interactive Mode** - Ask follow-up questions about the code
-- 🛠️ **Auto-Fix** - Automatically generate and apply code fixes
-- ⚙️ **Configurable** - YAML config, severity filtering, custom prompts
-- 🔄 **CI/CD Ready** - Generate GitHub Actions workflows
+![CodeSentry demo visual](src/web_ui/public/assets/codesentry-hero.png)
 
-## Requirements
+## What CodeSentry Does
 
-- macOS / Linux / Windows (WSL)
-- Python 3.10+
-- [Ollama](https://ollama.ai/) with Llama 3.2, Qwen 2.5, or Phi-3
+CodeSentry is a local AI review assistant for Python projects. You point it at a file, folder, Git change, or CI workflow, and it helps find problems before they become painful.
 
-## Installation
+It focuses on four practical review questions:
 
-1. **Install Ollama**:
-   ```bash
-   brew install ollama
-   ```
+- Is the Python code valid and readable?
+- Are there bugs or risky logic paths?
+- Are there security issues worth fixing now?
+- Can CodeSentry suggest a clean fix without sending private code to a hosted AI tool?
 
-2. **Pull a model**:
-   ```bash
-   ollama pull llama3.2  # Recommended for speed
-   # or
-   ollama pull qwen2.5:7b-instruct  # Recommended for accuracy
-   ```
+## Why I Built It
 
-3. **Start Ollama**:
-   ```bash
-   ollama serve
-   ```
+AI engineering moves quickly. A small bug, a weak token check, or a rushed pull request can slow the whole project down. CodeSentry was created to give developers a private second reviewer that runs close to the code.
 
-4. **Install CodeSentry**:
-   ```bash
-   cd CodeSentry_Local
-   pip install -r requirements.txt
-   ```
+![Why CodeSentry exists](src/web_ui/public/assets/codesentry-why.png)
 
-## Usage Guides
+## How It Works
 
-### 1. Basic Code Review
-Review a single file or an entire directory.
+1. CodeSentry reads your Python code.
+2. It checks syntax with Python's built-in parser.
+3. It prepares line-numbered context for review.
+4. A local Ollama model reviews the code.
+5. Results are cached so unchanged files review faster.
+6. The auto-fix flow can create a patch preview.
+7. Git and GitHub Actions support make it useful before commits and pull requests.
+
+![CodeSentry build process](src/web_ui/public/assets/codesentry-process.png)
+
+## Try It Locally
+
+Install Ollama and pull a model:
 
 ```bash
-# Review a file
+ollama pull llama3.2
+ollama serve
+```
+
+Install CodeSentry:
+
+```bash
+pip install -r requirements.txt
+```
+
+Review a file:
+
+```bash
 python -m src.main review src/main.py
+```
 
-# Review a directory (recursive)
+Review a folder:
+
+```bash
 python -m src.main review ./src --recursive
-
-# Save report to Markdown
-python -m src.main review ./src -r --output review_report.md
 ```
 
-### 2. Git Integration
-Review changes in your git repository.
+Generate a Markdown report:
 
 ```bash
-# Review staged changes (Pre-commit)
+python -m src.main review ./src --recursive --output review_report.md
+```
+
+Review staged Git changes:
+
+```bash
 python -m src.main review-git --staged
-
-# Review changes in a specific commit
-python -m src.main review-git --commit HEAD~1
-
-# Install pre-commit hook automatically
-python -m src.main install-hook
 ```
 
-### 3. Interactive Mode & Auto-Fix
-Interact with the LLM to understand or fix code.
-
-```bash
-# Interactive mode (Ask questions)
-python -m src.main review my_script.py --interactive
-
-# Auto-fix issues (Generates and applies fixes)
-python -m src.main fix my_script.py
-```
-
-### 4. Configuration
-Customize behavior via `config.yaml` or CLI flags.
-
-```bash
-# Generate default config
-python -m src.main init-config
-
-# Use config file
-python -m src.main review . --config config.yaml
-
-# Filter by severity
-python -m src.main review . --min-severity warning
-```
-
-**Configuration Options (`config.yaml`):**
-```yaml
-model: llama3.2
-parallel_jobs: 4
-cache_enabled: true
-min_severity: suggestion
-focus: [bugs, security, performance]
-```
-
-### 5. Caching & Performance
-CodeSentry caches reviews to avoid re-analyzing unchanged files.
-
-```bash
-# Check cache stats
-python -m src.main cache --stats
-
-# Clear cache
-python -m src.main cache --clear
-
-# Force re-analysis
-python -m src.main review . --no-cache
-```
-
-### 6. CI/CD Integration
-Generate a GitHub Actions workflow to run reviews on Pull Requests.
+Generate a GitHub Actions workflow:
 
 ```bash
 python -m src.main ci-config --output .github/workflows/codesentry.yml
 ```
 
+## Live Demo
+
+The public demo is a static interactive walkthrough, so anyone can visit it without installing Python, Ollama, or Node.
+
+It includes:
+
+- a clickable demo of the review and auto-fix loop
+- the reason CodeSentry was created
+- process documentation for the build
+- a simple README-style explanation for non-technical visitors
+
+Demo: <https://mohamadkanso.github.io/CodeSentry/>
+
 ## Project Structure
 
-```
-CodeSentry_Local/
+```text
+CodeSentry/
 ├── src/
-│   ├── main.py            # CLI entry point
-│   ├── analyzer.py        # AST parsing & file scanning
-│   ├── llm_interface.py   # Ollama communication
-│   ├── reporter.py        # Rich terminal output & Markdown
-│   ├── config.py          # Configuration management
-│   ├── cache.py           # SQLite caching
-│   ├── git_integration.py # Git operations
-│   ├── interactive.py     # Interactive session logic
-│   ├── autofix.py         # Fix generation logic
-│   └── ci_templates.py    # CI workflow generators
+│   ├── main.py
+│   ├── analyzer.py
+│   ├── llm_interface.py
+│   ├── autofix.py
+│   ├── cache.py
+│   ├── server.py
+│   └── web_ui/
+├── tests/
 ├── prompts/
-│   └── review_prompt.txt
-├── tests/                 # Comprehensive test suite
-├── config.yaml            # Configuration file
-└── requirements.txt
+├── docs/
+└── README.md
 ```
 
 ## License

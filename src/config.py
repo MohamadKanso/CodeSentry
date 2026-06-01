@@ -13,7 +13,7 @@ class ReviewConfig:
     """Configuration for code review settings."""
     
     # LLM settings
-    model: str = "qwen2.5:7b-instruct"
+    model: str = "llama3.2"
     
     # Review focus areas
     focus: list[str] = field(default_factory=lambda: [
